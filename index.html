@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Interactive Calculator with Dark/Light Mode</title>
+  <style>
+    /* 🔸 Reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    /* 🌄 Body (Light by default) */
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-image: url('https://4kwallpapers.com/images/wallpapers/abstract-background-blue-pattern-2560x1440-11615.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* 🌚 Dark Mode Body */
+    body.dark {
+      background-image: url('pngtree-abstract-neon-background-with-laser-rays-and-a-futuristic-vibe-image_3712167.jpg');
+      color: #f0f0f0;
+    }
+
+    /* 🧮 Calculator */
+    .calculator {
+      width: 320px;
+      background: rgba(255, 255, 255, 0.8);
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      backdrop-filter: blur(10px);
+      position: relative;
+    }
+
+    body.dark .calculator {
+      background: rgba(0, 0, 0, 0.8);
+    }
+
+    /* 🌟 Toggle Switch */
+    .toggle-container {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .toggle-label {
+      font-size: 0.85rem;
+    }
+
+    .toggle-switch {
+      width: 40px;
+      height: 20px;
+      background: #ccc;
+      border-radius: 20px;
+      position: relative;
+      transition: background 0.3s;
+    }
+
+    .toggle-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.3s;
+    }
+
+    body.dark .toggle-switch {
+      background: #4caf50;
+    }
+
+    body.dark .toggle-switch::after {
+      transform: translateX(20px);
+    }
+
+    /* 🖥 Display */
+    .display {
+      width: 100%;
+      height: 60px;
+      margin-top: 40px;
+      margin-bottom: 15px;
+      background: #f8f8f8;
+      color: #000;
+      text-align: right;
+      font-size: 1.8rem;
+      padding: 10px;
+      border-radius: 10px;
+      outline: none;
+      border: none;
+    }
+
+    body.dark .display {
+      background: #222;
+      color: #fff;
+    }
+
+    /* 🔘 Buttons */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      padding: 15px;
+      font-size: 1.2rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #444;
+      color: white;
+      transition: all 0.2s ease;
+    }
+
+    button:hover {
+      background: #666;
+    }
+
+    body:not(.dark) button {
+      background: #eee;
+      color: #000;
+    }
+
+    body:not(.dark) button:hover {
+      background: #ddd;
+    }
+
+    .equal {
+      background: #28a745;
+    }
+
+    .equal:hover {
+      background: #218838;
+    }
+
+    .clear {
+      background: #dc3545;
+    }
+
+    .clear:hover {
+      background: #c82333;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calculator">
+    <!-- 🌗 Dark/Light Mode Toggle -->
+    <div class="toggle-container" id="modeToggle">
+      <span class="toggle-label">🌞</span>
+      <div class="toggle-switch"></div>
+    </div>
+
+    <input type="text" class="display" id="display" readonly />
+
+    <div class="buttons">
+      <button class="clear">C</button>
+      <button>(</button>
+      <button>)</button>
+      <button>/</button>
+
+      <button>7</button>
+      <button>8</button>
+      <button>9</button>
+      <button>*</button>
+
+      <button>4</button>
+      <button>5</button>
+      <button>6</button>
+      <button>-</button>
+
+      <button>1</button>
+      <button>2</button>
+      <button>3</button>
+      <button>+</button>
+
+      <button>0</button>
+      <button>.</button>
+      <button class="equal">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const buttons = document.querySelectorAll('.buttons button');
+    const modeToggle = document.getElementById('modeToggle');
+
+    // 🟢 Calculator Functionality
+    buttons.forEach(button => {
+      button.addEventListener('click', () => {
+        const value = button.textContent;
+
+        if (value === '=') {
+          try {
+            if (/^[0-9+\-*/(). ]+$/.test(display.value)) {
+              display.value = eval(display.value);
+            } else {
+              alert('Invalid Expression');
+            }
+          } catch {
+            alert('Error in calculation');
+          }
+        } else if (value === 'C') {
+          display.value = '';
+        } else {
+          display.value += value;
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((/[0-9+\-*/().]/).test(e.key)) {
+        display.value += e.key;
+      } else if (e.key === 'Enter') {
+        try {
+          if (/^[0-9+\-*/(). ]+$/.test(display.value)) {
+            display.value = eval(display.value);
+          } else {
+            alert('Invalid Expression');
+          }
+        } catch {
+          alert('Error in calculation');
+        }
+      } else if (e.key === 'Backspace') {
+        display.value = display.value.slice(0, -1);
+      } else if (e.key.toLowerCase() === 'c') {
+        display.value = '';
+      }
+    });
+
+    // 🌗 Dark/Light Mode Toggle
+    modeToggle.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+    });
+  </script>
+
+</body>
+</html>
